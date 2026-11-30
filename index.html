@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ひらがなボード" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <title>ひらがなコミュニケーションボード</title>
+  <style>
+    :root {
+      --bg-sky: #9DD0FF;
+      --header-bg: #FFFFFF;
+      --tile-bg: #FFFFFF;
+      --tile-border: #1A1A1A;
+      --tile-empty: #BCE0FF;
+      --tile-active: #FFF3B0;
+      --accent-blue: #1D7AFC;
+      --accent-red: #E53935;
+      --accent-green: #2E9E5B;
+      --text-main: #111111;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-sky);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      color: var(--text-main);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 上部ヘッダー */
+    header {
+      height: 54px;
+      background-color: var(--header-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 2px solid rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
+      padding: 0 16px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #222;
+    }
+
+    /* メインボード領域 */
+    main {
+      flex: 1;
+      padding: 14px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .board-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      gap: 12px;
+    }
+
+    /* 4列 × 3行（メインボード） */
+    .grid-4x3 {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+    }
+
+    /* 3列 × 2行（サブボード） */
+    .grid-3x2 {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+    }
+
+    .tile {
+      background-color: var(--tile-bg);
+      border: 3.5px solid var(--tile-border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+      transition: transform 0.07s ease, background-color 0.12s ease;
+      padding: 6px;
+      position: relative;
+      min-height: 0;
+    }
+
+    .tile:active,
+    .tile.speaking {
+      transform: translateY(2px) scale(0.98);
+      background-color: var(--tile-active);
+    }
+
+    .tile.empty-slot {
+      background-color: var(--tile-empty);
+      border: 2.5px dashed rgba(26, 26, 26, 0.25);
+      box-shadow: none;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .tile-char {
+      font-size: clamp(34px, 6.2vw, 66px);
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--text-main);
+    }
+
+    .tile-sub {
+      font-size: clamp(12px, 1.8vw, 17px);
+      font-weight: 700;
+      color: #555;
+      margin-top: 4px;
+    }
+
+    /* 機能タイル（よみあげ / 1もじけす / もどる） */
+    .tile-action {
+      background-color: #F7FBFF;
+    }
+
+    .tile-action .action-icon {
+      width: clamp(34px, 5vw, 54px);
+      height: clamp(34px, 5vw, 54px);
+      margin-bottom: 6px;
+    }
+
+    .tile-action .action-label {
+      font-size: clamp(15px, 2.3vw, 23px);
+      font-weight: 800;
+      color: #1A1A1A;
+    }
+
+    .tile-back {
+      background-color: #FFF9EC;
+    }
+
+    /* 下部テキスト入力ドック */
+    .input-dock {
+      background-color: #FFFFFF;
+      margin: 0 16px 14px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      border: 3px solid var(--tile-border);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-play {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      border: none;
+      background-color: var(--accent-blue);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 3px 0 #0F56B8;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+
+    .btn-play:active {
+      transform: translateY(2px);
+    }
+
+    .btn-play.is-playing {
+      background-color: #FF8F00;
+      box-shadow: 0 3px 0 #B26500;
+    }
+
+    .text-box {
+      flex: 1;
+      min-width: 0;
+      height: 56px;
+      border: 2.5px solid #C8D6E5;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: clamp(22px, 3.2vw, 30px);
+      font-weight: 700;
+      color: #111;
+      background-color: #F9FBFD;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .text-box:focus {
+      border-color: var(--accent-blue);
+      background-color: #FFFFFF;
+    }
+
+    .dock-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-mod {
+      height: 56px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 2.5px solid #222;
+      background-color: #F2F6FA;
+      color: #111;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn-mod:active {
+      background-color: #DCE7F2;
+      transform: translateY(1px);
+    }
+
+    .btn-clear {
+      height: 56px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: none;
+      background-color: var(--accent-red);
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #A61C1C;
+      white-space: nowrap;
+    }
+
+    .btn-clear:active {
+      transform: translateY(2px);
+    }
+
+    @media (max-width: 680px) {
+      .input-dock {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .text-box {
+        order: -1;
+        width: 100%;
+        flex: 1 1 100%;
+      }
+      .btn-play {
+        flex: 1;
+      }
+      .dock-controls {
+        flex: 2;
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 id="boardTitle">ひらがなボード</h1>
+  </header>
+
+  <main>
+    <div id="boardGrid" class="board-grid grid-4x3"></div>
+  </main>
+
+  <div class="input-dock">
+    <button id="playBtn" class="btn-play" type="button" aria-label="よみあげ" title="よみあげ">
+      <svg id="playIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+    </button>
+
+    <input
+      id="textInput"
+      class="text-box"
+      type="text"
+      placeholder="もじをタップしてにゅうりょく"
+      aria-label="入力テキスト"
+    />
+
+    <div class="dock-controls">
+      <button id="dakutenBtn" class="btn-mod" type="button" title="濁点・半濁点">゛゜</button>
+      <button id="smallBtn" class="btn-mod" type="button" title="小文字変換">小文字</button>
+      <button id="clearBtn" class="btn-clear" type="button">クリア</button>
+    </div>
+  </div>
+
+  <script>
+    // メインボード（4×3）定義
+    const MAIN_TILES = [
+      { id: 'a',  char: 'あ', sub: 'あいうえお' },
+      { id: 'ka', char: 'か', sub: 'かきくけこ' },
+      { id: 'sa', char: 'さ', sub: 'さしすせそ' },
+      { id: 'ta', char: 'た', sub: 'たちつてと' },
+      { id: 'na', char: 'な', sub: 'なにぬねの' },
+      { id: 'ha', char: 'は', sub: 'はひふへほ' },
+      { id: 'ma', char: 'ま', sub: 'まみむめも' },
+      { id: 'ya', char: 'や', sub: 'やゆよ' },
+      { id: 'ra', char: 'ら', sub: 'らりるれろ' },
+      { id: 'wa', char: 'わ', sub: 'わをん' },
+      { type: 'speak', label: 'よみあげ' },
+      { type: 'backspace', label: '1もじけす' }
+    ];
+
+    // サブボード（3×2）定義
+    const SUB_BOARDS = {
+      a:  { title: 'あ行', slots: ['あ', 'い', 'う', 'え', 'お', 'BACK'] },
+      ka: { title: 'か行', slots: ['か', 'き', 'く', 'け', 'こ', 'BACK'] },
+      sa: { title: 'さ行', slots: ['さ', 'し', 'す', 'せ', 'そ', 'BACK'] },
+      ta: { title: 'た行', slots: ['た', 'ち', 'つ', 'て', 'と', 'BACK'] },
+      na: { title: 'な行', slots: ['な', 'に', 'ぬ', 'ね', 'の', 'BACK'] },
+      ha: { title: 'は行', slots: ['は', 'ひ', 'ふ', 'へ', 'ほ', 'BACK'] },
+      ma: { title: 'ま行', slots: ['ま', 'み', 'む', 'め', 'も', 'BACK'] },
+      ya: { title: 'や行', slots: ['や', null, 'ゆ', null, 'よ', 'BACK'] },
+      ra: { title: 'ら行', slots: ['ら', 'り', 'る', 'れ', 'ろ', 'BACK'] },
+      wa: { title: 'わ行', slots: ['わ', 'を', 'ん', null, null, 'BACK'] }
+    };
+
+    // 濁点・半濁点サイクルマップ
+    const DAKUTEN_MAP = {
+      'か': 'が', 'が': 'か',
+      'き': 'ぎ', 'ぎ': 'き',
+      'く': 'ぐ', 'ぐ': 'く',
+      'け': 'げ', 'げ': 'け',
+      'こ': 'ご', 'ご': 'こ',
+      'さ': 'ざ', 'ざ': 'さ',
+      'し': 'じ', 'じ': 'し',
+      'す': 'ず', 'ず': 'す',
+      'せ': 'ぜ', 'ぜ': 'せ',
+      'そ': 'ぞ', 'ぞ': 'そ',
+      'た': 'だ', 'だ': 'た',
+      'ち': 'ぢ', 'ぢ': 'ち',
+      'つ': 'づ', 'づ': 'つ',
+      'て': 'で', 'で': 'て',
+      'と': 'ど', 'ど': 'と',
+      'は': 'ば', 'ば': 'ぱ', 'ぱ': 'は',
+      'ひ': 'び', 'び': 'ぴ', 'ぴ': 'ひ',
+      'ふ': 'ぶ', 'ぶ': 'ぷ', 'ぷ': 'ふ',
+      'へ': 'べ', 'べ': 'ぺ', 'ぺ': 'へ',
+      'ほ': 'ぼ', 'ぼ': 'ぽ', 'ぽ': 'ほ',
+      'う': 'ゔ', 'ゔ': 'う'
+    };
+
+    // 小文字トグルマップ
+    const SMALL_MAP = {
+      'あ': 'ぁ', 'ぁ': 'あ',
+      'い': 'ぃ', 'ぃ': 'い',
+      'う': 'ぅ', 'ぅ': 'う',
+      'え': 'ぇ', 'ぇ': 'え',
+      'お': 'ぉ', 'ぉ': 'お',
+      'つ': 'っ', 'っ': 'つ',
+      'や': 'ゃ', 'ゃ': 'や',
+      'ゆ': 'ゅ', 'ゅ': 'ゆ',
+      'よ': 'ょ', 'ょ': 'よ',
+      'わ': 'ゎ', 'ゎ': 'わ'
+    };
+
+    const boardGrid = document.getElementById('boardGrid');
+    const boardTitle = document.getElementById('boardTitle');
+    const textInput = document.getElementById('textInput');
+    const playBtn = document.getElementById('playBtn');
+    const playIcon = document.getElementById('playIcon');
+    const dakutenBtn = document.getElementById('dakutenBtn');
+    const smallBtn = document.getElementById('smallBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    let currentView = 'main';
+    let isSpeakingAll = false;
+
+    // 音声合成（日本語）
+    function speakText(text, isFullSentence = false) {
+      if (!text || !('speechSynthesis' in window)) return;
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ja-JP';
+      utter.rate = isFullSentence ? 0.95 : 1.05;
+      utter.pitch = 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const jaVoice = voices.find(v => v.lang && v.lang.includes('ja'));
+      if (jaVoice) utter.voice = jaVoice;
+
+      if (isFullSentence) {
+        setPlayingState(true);
+        utter.onend = () => setPlayingState(false);
+        utter.onerror = () => setPlayingState(false);
+      }
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function setPlayingState(playing) {
+      isSpeakingAll = playing;
+      if (playing) {
+        playBtn.classList.add('is-playing');
+        playIcon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2"/>';
+      } else {
+        playBtn.classList.remove('is-playing');
+        playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      }
+    }
+
+    // メインボード描画
+    function renderMainBoard() {
+      currentView = 'main';
+      boardTitle.textContent = 'ひらがなボード';
+      boardGrid.className = 'board-grid grid-4x3';
+      boardGrid.innerHTML = '';
+
+      MAIN_TILES.forEach(item => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'tile';
+
+        if (item.type === 'speak') {
+          tile.classList.add('tile-action');
+          tile.innerHTML = `
+            <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="#1D7AFC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#1D7AFC"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span class="action-label">${item.label}</span>
+          `;
+          tile.addEventListener('click', () => {
+            flashTile(tile);
+            speakText(textInput.value.trim(), true);
+          });
+        } else if (item.type === 'backspace') {
+          tile.classList.add('tile-action');
+          tile.innerHTML = `
+            <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="#E53935" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+              <line x1="18" y1="9" x2="12" y2="15"></line>
+              <line x1="12" y1="9" x2="18" y2="15"></line>
+            </svg>
+            <span class="action-label">${item.label}</span>
+          `;
+          tile.addEventListener('click', () => {
+            flashTile(tile);
+            deleteLastChar();
+          });
+        } else {
+          tile.innerHTML = `
+            <span class="tile-char">${item.char}</span>
+            <span class="tile-sub">${item.sub}</span>
+          `;
+          tile.addEventListener('click', () => {
+            renderSubBoard(item.id);
+          });
+        }
+
+        boardGrid.appendChild(tile);
+      });
+    }
+
+    // サブボード描画
+    function renderSubBoard(rowId) {
+      const subData = SUB_BOARDS[rowId];
+      if (!subData) return;
+
+      currentView = rowId;
+      boardTitle.textContent = subData.title;
+      boardGrid.className = 'board-grid grid-3x2';
+      boardGrid.innerHTML = '';
+
+      subData.slots.forEach(slot => {
+        if (slot === null) {
+          const empty = document.createElement('div');
+          empty.className = 'tile empty-slot';
+          boardGrid.appendChild(empty);
+          return;
+        }
+
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'tile';
+
+        if (slot === 'BACK') {
+          tile.classList.add('tile-action', 'tile-back');
+          tile.innerHTML = `
+            <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="#FF8F00" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 14 4 9 9 4"></polyline>
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+            </svg>
+            <span class="action-label">もどる</span>
+          `;
+          tile.addEventListener('click', () => {
+            renderMainBoard();
+          });
+        } else {
+          tile.innerHTML = `<span class="tile-char">${slot}</span>`;
+          tile.addEventListener('click', () => {
+            flashTile(tile);
+            appendChar(slot);
+            speakText(slot, false);
+          });
+        }
+
+        boardGrid.appendChild(tile);
+      });
+    }
+
+    function flashTile(el) {
+      el.classList.add('speaking');
+      setTimeout(() => el.classList.remove('speaking'), 180);
+    }
+
+    function appendChar(ch) {
+      textInput.value += ch;
+      textInput.scrollLeft = textInput.scrollWidth;
+    }
+
+    function deleteLastChar() {
+      const chars = Array.from(textInput.value);
+      if (chars.length > 0) {
+        chars.pop();
+        textInput.value = chars.join('');
+      }
+    }
+
+    function transformLastChar(map) {
+      const chars = Array.from(textInput.value);
+      if (chars.length === 0) return;
+      const last = chars[chars.length - 1];
+      if (map[last]) {
+        chars[chars.length - 1] = map[last];
+        textInput.value = chars.join('');
+        speakText(chars[chars.length - 1], false);
+      }
+    }
+
+    // 下部コントロールイベント
+    playBtn.addEventListener('click', () => {
+      if (isSpeakingAll) {
+        window.speechSynthesis.cancel();
+        setPlayingState(false);
+      } else {
+        speakText(textInput.value.trim(), true);
+      }
+    });
+
+    dakutenBtn.addEventListener('click', () => transformLastChar(DAKUTEN_MAP));
+    smallBtn.addEventListener('click', () => transformLastChar(SMALL_MAP));
+
+    clearBtn.addEventListener('click', () => {
+      window.speechSynthesis.cancel();
+      setPlayingState(false);
+      textInput.value = '';
+    });
+
+    // iOS Safari向け音声リスト事前ロード
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    // 初期表示
+    renderMainBoard();
+  </script>
+</body>
+</html>
