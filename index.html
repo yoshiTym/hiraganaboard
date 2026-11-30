@@ -395,28 +395,172 @@
 
     let currentView = 'main';
     let isSpeakingAll = false;
+    let activeUtterance = null;
+    let speechTimer = null;
+    let speechWarmedUp = false;
+    let jaVoiceCache = null;
 
-    // 音声合成（日本語）
+    // ==========================================
+    // 1. 効果音エンジン（Web Audio API）
+    // ==========================================
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    // 効果音再生: 'switch'（画面切替）, 'backspace'（1文字削除）, 'clear'（全消去）
+    function playSoundEffect(type) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+
+      if (type === 'switch') {
+        // 軽快なクリック音（「カチッ / ポッ」）
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.045);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+
+      } else if (type === 'backspace') {
+        // 1文字削除音（少し下がる「ピコッ」）
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.085);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.26, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+
+      } else if (type === 'clear') {
+        // クリア音（下降2音「ピロリン」）
+        const freqs = [660, 440];
+        freqs.forEach((freq, idx) => {
+          const startTime = now + idx * 0.075;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, startTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.85, startTime + 0.09);
+
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.linearRampToValueAtTime(0.24, startTime + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.11);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 0.12);
+        });
+      }
+    }
+
+    // ==========================================
+    // 2. 音声読み上げエンジン（iOS Safari安定化対応）
+    // ==========================================
+    function loadJapaneseVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return null;
+
+      // Kyoko や O-Ren など標準日本語音声を優先
+      jaVoiceCache =
+        voices.find(v => v.lang === 'ja-JP' && /Kyoko|O-Ren|Google 日本語|Haruka/i.test(v.name)) ||
+        voices.find(v => v.lang === 'ja-JP') ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ja')) ||
+        null;
+      return jaVoiceCache;
+    }
+
+    // 初回タップ時に音声エンジンを無音起動し、最初の1文字目の発話落ちを防ぐ
+    function warmUpSpeechEngine() {
+      getAudioContext();
+      if (speechWarmedUp || !('speechSynthesis' in window)) return;
+      speechWarmedUp = true;
+      loadJapaneseVoice();
+      try {
+        const silentUtter = new SpeechSynthesisUtterance('');
+        silentUtter.lang = 'ja-JP';
+        silentUtter.volume = 0;
+        window.speechSynthesis.speak(silentUtter);
+      } catch (e) {}
+    }
+
     function speakText(text, isFullSentence = false) {
       if (!text || !('speechSynthesis' in window)) return;
 
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'ja-JP';
-      utter.rate = isFullSentence ? 0.95 : 1.05;
-      utter.pitch = 1.0;
-
-      const voices = window.speechSynthesis.getVoices();
-      const jaVoice = voices.find(v => v.lang && v.lang.includes('ja'));
-      if (jaVoice) utter.voice = jaVoice;
-
-      if (isFullSentence) {
-        setPlayingState(true);
-        utter.onend = () => setPlayingState(false);
-        utter.onerror = () => setPlayingState(false);
+      if (speechTimer) {
+        clearTimeout(speechTimer);
+        speechTimer = null;
       }
 
-      window.speechSynthesis.speak(utter);
+      // 再生中や一時停止中のキューを確実にリセット
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+
+      // cancel()直後のiOS Safari発話ドロップを防ぐため25ms後に発話開始
+      speechTimer = setTimeout(() => {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ja-JP';
+        utter.rate = isFullSentence ? 0.95 : 1.05;
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
+
+        const voice = jaVoiceCache || loadJapaneseVoice();
+        if (voice) {
+          utter.voice = voice;
+        }
+
+        // ガベージコレクションによる途中停止を防ぐため参照を保持
+        activeUtterance = utter;
+
+        if (isFullSentence) {
+          setPlayingState(true);
+        }
+
+        utter.onend = () => {
+          activeUtterance = null;
+          if (isFullSentence) setPlayingState(false);
+        };
+
+        utter.onerror = () => {
+          activeUtterance = null;
+          if (isFullSentence) setPlayingState(false);
+        };
+
+        window.speechSynthesis.speak(utter);
+      }, 25);
     }
 
     function setPlayingState(playing) {
@@ -430,7 +574,9 @@
       }
     }
 
-    // メインボード描画
+    // ==========================================
+    // 3. ボード描画処理
+    // ==========================================
     function renderMainBoard() {
       currentView = 'main';
       boardTitle.textContent = 'ひらがなボード';
@@ -453,6 +599,7 @@
             <span class="action-label">${item.label}</span>
           `;
           tile.addEventListener('click', () => {
+            warmUpSpeechEngine();
             flashTile(tile);
             speakText(textInput.value.trim(), true);
           });
@@ -467,6 +614,8 @@
             <span class="action-label">${item.label}</span>
           `;
           tile.addEventListener('click', () => {
+            warmUpSpeechEngine();
+            playSoundEffect('backspace');
             flashTile(tile);
             deleteLastChar();
           });
@@ -476,6 +625,8 @@
             <span class="tile-sub">${item.sub}</span>
           `;
           tile.addEventListener('click', () => {
+            warmUpSpeechEngine();
+            playSoundEffect('switch');
             renderSubBoard(item.id);
           });
         }
@@ -484,7 +635,6 @@
       });
     }
 
-    // サブボード描画
     function renderSubBoard(rowId) {
       const subData = SUB_BOARDS[rowId];
       if (!subData) return;
@@ -516,11 +666,14 @@
             <span class="action-label">もどる</span>
           `;
           tile.addEventListener('click', () => {
+            warmUpSpeechEngine();
+            playSoundEffect('switch');
             renderMainBoard();
           });
         } else {
           tile.innerHTML = `<span class="tile-char">${slot}</span>`;
           tile.addEventListener('click', () => {
+            warmUpSpeechEngine();
             flashTile(tile);
             appendChar(slot);
             speakText(slot, false);
@@ -550,6 +703,7 @@
     }
 
     function transformLastChar(map) {
+      warmUpSpeechEngine();
       const chars = Array.from(textInput.value);
       if (chars.length === 0) return;
       const last = chars[chars.length - 1];
@@ -562,7 +716,9 @@
 
     // 下部コントロールイベント
     playBtn.addEventListener('click', () => {
+      warmUpSpeechEngine();
       if (isSpeakingAll) {
+        if (speechTimer) clearTimeout(speechTimer);
         window.speechSynthesis.cancel();
         setPlayingState(false);
       } else {
@@ -574,16 +730,23 @@
     smallBtn.addEventListener('click', () => transformLastChar(SMALL_MAP));
 
     clearBtn.addEventListener('click', () => {
+      warmUpSpeechEngine();
+      playSoundEffect('clear');
+      if (speechTimer) clearTimeout(speechTimer);
       window.speechSynthesis.cancel();
       setPlayingState(false);
       textInput.value = '';
     });
 
-    // iOS Safari向け音声リスト事前ロード
+    // 画面上の最初のタッチで音声エンジンを確実に解除
+    document.addEventListener('touchstart', warmUpSpeechEngine, { once: true, passive: true });
+    document.addEventListener('pointerdown', warmUpSpeechEngine, { once: true, passive: true });
+
+    // 音声リスト事前ロード
     if ('speechSynthesis' in window) {
-      window.speechSynthesis.getVoices();
+      loadJapaneseVoice();
       window.speechSynthesis.onvoiceschanged = () => {
-        window.speechSynthesis.getVoices();
+        loadJapaneseVoice();
       };
     }
 
