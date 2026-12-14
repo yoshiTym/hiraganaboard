@@ -20,7 +20,6 @@
       --accent-blue: #1D7AFC;
       --accent-red: #E53935;
       --accent-green: #2E9E5B;
-      --accent-orange: #FF8F00;
       --text-main: #111111;
     }
 
@@ -45,7 +44,7 @@
 
     /* 上部ヘッダー */
     header {
-      height: 50px;
+      height: 54px;
       background-color: var(--header-bg);
       display: flex;
       align-items: center;
@@ -66,7 +65,7 @@
     /* メインボード領域 */
     main {
       flex: 1;
-      padding: 12px 16px 8px;
+      padding: 14px 16px 10px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -77,7 +76,7 @@
       width: 100%;
       height: 100%;
       display: grid;
-      gap: 11px;
+      gap: 12px;
     }
 
     /* 4列 × 3行（メインボード） */
@@ -114,11 +113,6 @@
       background-color: var(--tile-active);
     }
 
-    .tile.selected-pending {
-      background-color: #FFF8D6;
-      border-color: var(--accent-blue);
-    }
-
     .tile.empty-slot {
       background-color: var(--tile-empty);
       border: 2.5px dashed rgba(26, 26, 26, 0.25);
@@ -128,14 +122,14 @@
     }
 
     .tile-char {
-      font-size: clamp(32px, 5.8vw, 62px);
+      font-size: clamp(34px, 6.2vw, 66px);
       font-weight: 800;
       line-height: 1.05;
       color: var(--text-main);
     }
 
     .tile-sub {
-      font-size: clamp(12px, 1.7vw, 16px);
+      font-size: clamp(12px, 1.8vw, 17px);
       font-weight: 700;
       color: #555;
       margin-top: 4px;
@@ -147,13 +141,13 @@
     }
 
     .tile-action .action-icon {
-      width: clamp(32px, 4.6vw, 50px);
-      height: clamp(32px, 4.6vw, 50px);
-      margin-bottom: 5px;
+      width: clamp(34px, 5vw, 54px);
+      height: clamp(34px, 5vw, 54px);
+      margin-bottom: 6px;
     }
 
     .tile-action .action-label {
-      font-size: clamp(15px, 2.2vw, 22px);
+      font-size: clamp(15px, 2.3vw, 23px);
       font-weight: 800;
       color: #1A1A1A;
     }
@@ -162,113 +156,11 @@
       background-color: #FFF9EC;
     }
 
-    /* 予測候補一覧バー */
-    .candidate-bar {
-      margin: 0 16px 8px;
-      padding: 8px 12px;
-      background-color: #FFFDF5;
-      border: 3px solid var(--accent-blue);
-      border-radius: 16px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 68px;
-      flex-shrink: 0;
-    }
-
-    .candidate-bar.is-idle {
-      background-color: rgba(255, 255, 255, 0.72);
-      border-color: rgba(26, 26, 26, 0.25);
-      box-shadow: none;
-    }
-
-    .candidate-hint {
-      font-size: 16px;
-      font-weight: 700;
-      color: #4A607A;
-      padding-left: 6px;
-    }
-
-    .candidate-list {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      overflow-x: auto;
-      padding: 2px 0;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .candidate-list::-webkit-scrollbar {
-      height: 5px;
-    }
-
-    .candidate-list::-webkit-scrollbar-thumb {
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: 3px;
-    }
-
-    .candidate-chip {
-      height: 50px;
-      padding: 0 18px;
-      border-radius: 13px;
-      border: 2.5px solid #1A1A1A;
-      background-color: #FFFFFF;
-      color: #111111;
-      font-size: clamp(20px, 2.8vw, 26px);
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
-      transition: transform 0.06s ease, background-color 0.1s ease;
-    }
-
-    .candidate-chip:active {
-      transform: translateY(2px);
-      background-color: var(--tile-active);
-    }
-
-    /* 先頭の「選択した1文字そのもの」チップ */
-    .candidate-chip.is-single-char {
-      background-color: var(--accent-blue);
-      border-color: #0D4FA8;
-      color: #FFFFFF;
-      min-width: 62px;
-      font-size: clamp(24px, 3.2vw, 30px);
-    }
-
-    .candidate-chip.is-single-char:active {
-      background-color: #125ECC;
-    }
-
-    .btn-cancel-candidate {
-      height: 46px;
-      padding: 0 12px;
-      border-radius: 11px;
-      border: 2px solid #8899AA;
-      background-color: #EEF3F8;
-      color: #334455;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-
-    .btn-cancel-candidate:active {
-      background-color: #DCE5EE;
-    }
-
     /* 下部テキスト入力ドック */
     .input-dock {
       background-color: #FFFFFF;
-      margin: 0 16px 12px;
-      padding: 9px 12px;
+      margin: 0 16px 14px;
+      padding: 10px 12px;
       border-radius: 18px;
       border: 3px solid var(--tile-border);
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
@@ -279,8 +171,8 @@
     }
 
     .btn-play {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       border-radius: 14px;
       border: none;
       background-color: var(--accent-blue);
@@ -299,18 +191,18 @@
     }
 
     .btn-play.is-playing {
-      background-color: var(--accent-orange);
+      background-color: #FF8F00;
       box-shadow: 0 3px 0 #B26500;
     }
 
     .text-box {
       flex: 1;
       min-width: 0;
-      height: 54px;
+      height: 56px;
       border: 2.5px solid #C8D6E5;
       border-radius: 12px;
       padding: 0 14px;
-      font-size: clamp(22px, 3.1vw, 29px);
+      font-size: clamp(22px, 3.2vw, 30px);
       font-weight: 700;
       color: #111;
       background-color: #F9FBFD;
@@ -332,7 +224,7 @@
     }
 
     .btn-mod {
-      height: 54px;
+      height: 56px;
       padding: 0 12px;
       border-radius: 12px;
       border: 2.5px solid #222;
@@ -353,7 +245,7 @@
     }
 
     .btn-clear {
-      height: 54px;
+      height: 56px;
       padding: 0 16px;
       border-radius: 12px;
       border: none;
@@ -400,11 +292,6 @@
     <div id="boardGrid" class="board-grid grid-4x3"></div>
   </main>
 
-  <!-- 予測テキスト選択バー -->
-  <div id="candidateBar" class="candidate-bar is-idle" aria-live="polite">
-    <span class="candidate-hint">もじをえらぶと ここに こうほが でます</span>
-  </div>
-
   <div class="input-dock">
     <button id="playBtn" class="btn-play" type="button" aria-label="よみあげ" title="よみあげ">
       <svg id="playIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
@@ -416,7 +303,7 @@
       id="textInput"
       class="text-box"
       type="text"
-      placeholder="もじをタップして こうほからえらぶ"
+      placeholder="もじをタップしてにゅうりょく"
       aria-label="入力テキスト"
     />
 
@@ -497,142 +384,8 @@
       'わ': 'ゎ', 'ゎ': 'わ'
     };
 
-    // 一般的な予測テキスト辞書（あいさつ・学校・生活・気持ち・食事・体調・返事）
-    const COMMON_WORDS = [
-      // あ行
-      'ありがとう', 'ありがとうございます', 'あした', 'あさ', 'あつい', 'あめ', 'あそぶ', 'あたま', 'あし', 'あける', 'あかい', 'あおい',
-      'いいえ', 'いたい', 'いきたい', 'いく', 'いま', 'いっしょに', 'いす', 'いえ', 'いぬ', 'いちご',
-      'うれしい', 'うみ', 'うた', 'うえ', 'うしろ', 'うごく',
-      'えんぴつ', 'えほん', 'えがお', 'えき',
-      'おはよう', 'おはようございます', 'おやすみ', 'おやすみなさい', 'おなかすいた', 'おちゃ', 'おみず', 'おトイレ', 'おねがいします', 'おいしい', 'おおきい', 'おわる', 'おんがく', 'おうち', 'おかあさん', 'おとうさん',
-      // か行
-      'かえる', 'かわいい', 'かっこいい', 'かゆい', 'かなしい', 'からだ', 'かばん', 'かみ', 'かんがえる', 'かして',
-      'きもちいい', 'きぶんわるい', 'きょう', 'きのう', 'きく', 'きる', 'きいろ', 'きゅうしょく', 'きれい',
-      'くすり', 'くるま', 'くつ', 'くち', 'くらい', 'くだもの',
-      'けしごむ', 'げんき', 'げんきです', 'ゲーム',
-      'こんにちは', 'こんばんは', 'ごめんなさい', 'ごちそうさま', 'ごはん', 'こわい', 'これ', 'こちら', 'こえ', 'こども', '公園',
-      // さ行
-      'さようなら', 'さむい', 'さかな', 'さがす', 'さんぽ',
-      'しつれいします', 'しんどい', 'しずかに', 'したい', 'しる', 'しろい', 'しゃしん', 'ジュース',
-      'すき', 'すわる', 'すこし', 'すずしい', 'すごい', 'スプーン',
-      'せんせい', 'せなか', 'せき', 'せんたく',
-      'そうです', 'そうじ', 'そと', 'それ', '空',
-      // た行
-      'ただいま', 'たべたい', 'たべる', 'たのしい', 'たすけて', 'だいじょうぶ', 'だいすき', 'たいいく', 'タオル',
-      'ちがいます', 'ちいさい', 'ちかく', 'ちょっとまって',
-      'つかれた', 'つぎ', 'つくる', 'つくえ', 'つめたい', 'つよい',
-      'てつだって', 'テレビ', 'てんき', 'できます', 'できない', 'でんしゃ', 'でんわ',
-      'トイレ', 'ともだち', 'とる', 'とめる', 'ドア', 'どこ', 'どうぞ', 'どうもありがとう',
-      // な行
-      'なまえ', 'なにする', 'なつ', 'なく', 'なおす', 'なか',
-      'にほんご', 'にもつ', 'にがて', 'にく', 'にちようび',
-      'ぬぐ', 'ぬるい', 'ぬいぐるみ',
-      'ねむい', 'ねる', 'ねつ', 'ねこ',
-      'のみたい', 'のむ', 'ノート', 'のる',
-      // は行
-      'はい', 'はやく', 'はしる', 'はみがき', 'はな', 'はる', 'ばんごはん', 'パン', 'バナナ',
-      'ひるごはん', 'ひとりで', 'ひだり', 'ひろい', 'ピカピカ',
-      'ふとん', 'ふく', 'ふゆ', 'ふろ', 'ぶどう',
-      'へや', 'べんきょう', 'べんとう', 'ベッド',
-      'ほん', 'ほしい', 'ほけんしつ', 'ぼく', 'ぼうし', 'ボール',
-      // ま行
-      'まって', 'まど', 'まえ', 'まいにち', 'まくら',
-      'みず', 'みる', 'みぎ', 'みみ', 'みんな', 'みどり',
-      'むずかしい', 'むね', 'むし',
-      'めがね', 'め', 'メニュー',
-      'もっと', 'もういちど', 'もういい', 'もつ', 'もの',
-      // や行
-      'やすむ', 'やすみ', 'やさしい', 'やめる', 'やる', 'やさい',
-      'ゆっくり', 'ゆめ', 'ゆき', 'ゆび',
-      'よろしくおねがいします', 'よかった', 'よむ', 'よる', 'よぶ',
-      // ら行
-      'らいしゅう', 'らく', 'ランドセル',
-      'りんご', 'りかい', 'りょうり',
-      'るすばん',
-      'れんしゅう', 'れんらくちょう', 'れいぞうこ',
-      'ろうか', 'ロボット',
-      // わ行
-      'わかりました', 'わからない', 'わたし', 'わすれた', 'わらう',
-      'を',
-      'ん'
-    ];
-
-    // 1文字ごとのフォールバック定番単語（どの文字でも最低数件の候補を出すため）
-    const SINGLE_CHAR_FALLBACKS = {
-      'あ': ['ありがとう', 'ありがとうございます', 'あした', 'あつい', 'あそぶ'],
-      'い': ['いいえ', 'いたい', 'いきたい', 'いっしょに', 'いま'],
-      'う': ['うれしい', 'うた', 'うみ', 'うえ'],
-      'え': ['えんぴつ', 'えほん', 'えがお'],
-      'お': ['おはよう', 'おはようございます', 'おねがいします', 'おなかすいた', 'おトイレ', 'おちゃ', 'おいしい'],
-      'か': ['かえる', 'かして', 'かわいい', 'かゆい', 'かなしい'],
-      'が': ['がっこう', 'がんばる', 'がまん'],
-      'き': ['きもちいい', 'きぶんわるい', 'きょう', 'きゅうしょく'],
-      'ぎ': ['ぎゅうにゅう', 'ぎんこう'],
-      'く': ['くすり', 'くるま', 'くつ', 'くだもの'],
-      'ぐ': ['ぐあいわるい', 'ぐっすり'],
-      'け': ['けしごむ', 'けが'],
-      'げ': ['げんき', 'げんきです', 'ゲーム'],
-      'こ': ['こんにちは', 'こんばんは', 'ごはん', 'こわい', 'これ'],
-      'ご': ['ごめんなさい', 'ごちそうさま', 'ごはん'],
-      'さ': ['さようなら', 'さむい', 'さんぽ'],
-      'ざ': ['ざっし', 'ざんねん'],
-      'し': ['しつれいします', 'しんどい', 'したい', 'しずかに'],
-      'じ': ['じかん', 'じぶん', 'ジュース'],
-      'す': ['すき', 'すわる', 'すこし', 'すごい'],
-      'ず': ['ずっと', 'ずぼん'],
-      'せ': ['せんせい', 'せなか', 'せき'],
-      'ぜ': ['ぜんぶ', 'ぜったい'],
-      'そ': ['そうです', 'そと', 'それ'],
-      'ぞ': ['ぞう', 'ぞうきん'],
-      'た': ['ただいま', 'たべたい', 'たのしい', 'たすけて'],
-      'だ': ['だいじょうぶ', 'だいすき', 'だれ'],
-      'ち': ['ちがいます', 'ちょっとまって', 'ちいさい'],
-      'つ': ['つかれた', 'つぎ', 'つめたい', 'つくえ'],
-      'て': ['てつだって', 'テレビ', 'てんき'],
-      'で': ['できます', 'できない', 'でんしゃ', 'でんわ'],
-      'と': ['トイレ', 'ともだち', 'とめる'],
-      'ど': ['どうぞ', 'どこ', 'どうもありがとう'],
-      'な': ['なまえ', 'なにする', 'なおす'],
-      'に': ['にほんご', 'にもつ', 'にがて'],
-      'ぬ': ['ぬぐ', 'ぬいぐるみ'],
-      'ね': ['ねむい', 'ねる', 'ねつ', 'ねこ'],
-      'の': ['のみたい', 'のむ', 'ノート'],
-      'は': ['はい', 'はやく', 'はみがき', 'はしる'],
-      'ば': ['ばんごはん', 'バス', 'ばしょ'],
-      'ぱ': ['パン', 'パソコン', 'パジャマ'],
-      'ひ': ['ひるごはん', 'ひとりで', 'ひだり'],
-      'び': ['びょういん', 'びっくり'],
-      'ぴ': ['ピカピカ', 'ピアノ'],
-      'ふ': ['ふとん', 'ふく', 'ふろ'],
-      'ぶ': ['ぶどう', 'ぶじ'],
-      'ぷ': ['プール', 'プレゼント'],
-      'へ': ['へや', 'へいき'],
-      'べ': ['べんきょう', 'べんとう', 'ベッド'],
-      'ぺ': ['ペン', 'ペットボトル'],
-      'ほ': ['ほん', 'ほしい', 'ほけんしつ'],
-      'ぼ': ['ぼく', 'ぼうし', 'ボール'],
-      'ぽ': ['ポケット', 'ポスト'],
-      'ま': ['まって', 'まえ', 'まいにち'],
-      'み': ['みず', 'みる', 'みんな', 'みぎ'],
-      'む': ['むずかしい', 'むね'],
-      'め': ['めがね', 'め'],
-      'も': ['もっと', 'もういちど', 'もういい'],
-      'や': ['やすむ', 'やすみ', 'やさしい', 'やめる'],
-      'ゆ': ['ゆっくり', 'ゆめ', 'ゆき'],
-      'よ': ['よろしくおねがいします', 'よかった', 'よむ'],
-      'ら': ['らいしゅう', 'らく', 'ランドセル'],
-      'り': ['りんご', 'りょうり'],
-      'る': ['るすばん'],
-      'れ': ['れんしゅう', 'れんらくちょう'],
-      'ろ': ['ろうか', 'ロボット'],
-      'わ': ['わかりました', 'わからない', 'わたし', 'わすれた'],
-      'を': ['を'],
-      'ん': ['ん']
-    };
-
     const boardGrid = document.getElementById('boardGrid');
     const boardTitle = document.getElementById('boardTitle');
-    const candidateBar = document.getElementById('candidateBar');
     const textInput = document.getElementById('textInput');
     const playBtn = document.getElementById('playBtn');
     const playIcon = document.getElementById('playIcon');
@@ -641,7 +394,6 @@
     const clearBtn = document.getElementById('clearBtn');
 
     let currentView = 'main';
-    let pendingChar = null; // テキストボックス確定前の選択文字
     let isSpeakingAll = false;
     let activeUtterance = null;
     let speechTimer = null;
@@ -666,6 +418,7 @@
       return audioCtx;
     }
 
+    // 効果音再生: 'switch'（画面切替）, 'backspace'（1文字削除）, 'clear'（全消去）
     function playSoundEffect(type) {
       const ctx = getAudioContext();
       if (!ctx) return;
@@ -673,7 +426,7 @@
       const now = ctx.currentTime;
 
       if (type === 'switch') {
-        // 画面切り替え音（「カチッ / ポッ」）
+        // 軽快なクリック音（「カチッ / ポッ」）
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
@@ -688,23 +441,6 @@
         gain.connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.07);
-
-      } else if (type === 'commit') {
-        // 候補確定音（心地よい高めの「ポンッ」）
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(740, now);
-        osc.frequency.exponentialRampToValueAtTime(1120, now + 0.055);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.22, now + 0.006);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.08);
 
       } else if (type === 'backspace') {
         // 1文字削除音（少し下がる「ピコッ」）
@@ -754,6 +490,7 @@
       const voices = window.speechSynthesis.getVoices();
       if (!voices || voices.length === 0) return null;
 
+      // Kyoko や O-Ren など標準日本語音声を優先
       jaVoiceCache =
         voices.find(v => v.lang === 'ja-JP' && /Kyoko|O-Ren|Google 日本語|Haruka/i.test(v.name)) ||
         voices.find(v => v.lang === 'ja-JP') ||
@@ -762,6 +499,7 @@
       return jaVoiceCache;
     }
 
+    // 初回タップ時に音声エンジンを無音起動し、最初の1文字目の発話落ちを防ぐ
     function warmUpSpeechEngine() {
       getAudioContext();
       if (speechWarmedUp || !('speechSynthesis' in window)) return;
@@ -783,6 +521,7 @@
         speechTimer = null;
       }
 
+      // 再生中や一時停止中のキューを確実にリセット
       if (window.speechSynthesis.paused) {
         window.speechSynthesis.resume();
       }
@@ -790,6 +529,7 @@
         window.speechSynthesis.cancel();
       }
 
+      // cancel()直後のiOS Safari発話ドロップを防ぐため25ms後に発話開始
       speechTimer = setTimeout(() => {
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'ja-JP';
@@ -802,6 +542,7 @@
           utter.voice = voice;
         }
 
+        // ガベージコレクションによる途中停止を防ぐため参照を保持
         activeUtterance = utter;
 
         if (isFullSentence) {
@@ -834,137 +575,7 @@
     }
 
     // ==========================================
-    // 3. 予測テキスト生成＆候補バー表示
-    // ==========================================
-    // 既に入力済みの末尾文節と選択文字から、一般的な予測候補リストを返す
-    function buildPredictions(existingText, selectedChar) {
-      // 句読点やスペース以降の「現在入力中の単語の断片」を取得
-      const fragmentMatch = existingText.match(/[^\s、。！？]+$/);
-      const currentFragment = fragmentMatch ? fragmentMatch[0] : '';
-      const combinedPrefix = currentFragment + selectedChar;
-
-      const results = [];
-      const seen = new Set();
-
-      // 1) 「入力済み断片 + 選択文字」で始まる単語を優先検索（例: 入力済み「お」+「は」→「おはよう」）
-      if (currentFragment.length > 0) {
-        COMMON_WORDS.forEach(word => {
-          if (word.startsWith(combinedPrefix) && word !== combinedPrefix) {
-            const remainder = word.slice(currentFragment.length); // すでに確定済みの頭文字を除いた補完部分
-            if (!seen.has(remainder)) {
-              seen.add(remainder);
-              results.push({
-                label: word,          // 候補ボタンに表示する読みやすい単語全体
-                insertText: remainder // テキストボックスに追記する文字列
-              });
-            }
-          }
-        });
-      }
-
-      // 2) 「選択文字」そのもので始まる一般的な単語を追加
-      COMMON_WORDS.forEach(word => {
-        if (word.startsWith(selectedChar) && word !== selectedChar && !seen.has(word)) {
-          seen.add(word);
-          results.push({
-            label: word,
-            insertText: word
-          });
-        }
-      });
-
-      // 3) フォールバック辞書から補完
-      const fallbacks = SINGLE_CHAR_FALLBACKS[selectedChar] || [];
-      fallbacks.forEach(word => {
-        if (word !== selectedChar && !seen.has(word)) {
-          seen.add(word);
-          results.push({
-            label: word,
-            insertText: word
-          });
-        }
-      });
-
-      return results.slice(0, 8);
-    }
-
-    // 候補一覧バーを描画
-    function renderCandidateBar() {
-      if (!pendingChar) {
-        candidateBar.className = 'candidate-bar is-idle';
-        candidateBar.innerHTML = '<span class="candidate-hint">もじをえらぶと ここに こうほが でます</span>';
-        return;
-      }
-
-      candidateBar.className = 'candidate-bar';
-      candidateBar.innerHTML = '';
-
-      const list = document.createElement('div');
-      list.className = 'candidate-list';
-
-      // 先頭: 選択した1文字そのものを確定するボタン
-      const singleBtn = document.createElement('button');
-      singleBtn.type = 'button';
-      singleBtn.className = 'candidate-chip is-single-char';
-      singleBtn.textContent = pendingChar;
-      singleBtn.setAttribute('aria-label', `${pendingChar} を入力`);
-      singleBtn.addEventListener('click', () => {
-        commitCandidate(pendingChar, pendingChar);
-      });
-      list.appendChild(singleBtn);
-
-      // 2番目以降: 一般的な予測テキスト候補
-      const predictions = buildPredictions(textInput.value, pendingChar);
-      predictions.forEach(item => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'candidate-chip';
-        chip.textContent = item.label;
-        chip.addEventListener('click', () => {
-          commitCandidate(item.insertText, item.label);
-        });
-        list.appendChild(chip);
-      });
-
-      // 右端: 選択取り消しボタン
-      const cancelBtn = document.createElement('button');
-      cancelBtn.type = 'button';
-      cancelBtn.className = 'btn-cancel-candidate';
-      cancelBtn.textContent = 'とりけし';
-      cancelBtn.addEventListener('click', () => {
-        playSoundEffect('backspace');
-        clearPendingCandidate();
-      });
-
-      candidateBar.appendChild(list);
-      candidateBar.appendChild(cancelBtn);
-    }
-
-    // 文字を「未確定状態」として選択し、候補一覧を表示
-    function selectPendingChar(ch) {
-      pendingChar = ch;
-      renderCandidateBar();
-      speakText(ch, false);
-    }
-
-    // 候補をタップしてテキストボックスへ確定入力
-    function commitCandidate(insertText, spokenLabel) {
-      warmUpSpeechEngine();
-      playSoundEffect('commit');
-      textInput.value += insertText;
-      textInput.scrollLeft = textInput.scrollWidth;
-      pendingChar = null;
-      renderCandidateBar();
-      speakText(spokenLabel, false);
-    }
-
-    function clearPendingCandidate() {
-      pendingChar = null;
-      renderCandidateBar();
-    }
-
-    // ==========================================
-    // 4. ボード描画処理
+    // 3. ボード描画処理
     // ==========================================
     function renderMainBoard() {
       currentView = 'main';
@@ -1006,7 +617,7 @@
             warmUpSpeechEngine();
             playSoundEffect('backspace');
             flashTile(tile);
-            handleBackspace();
+            deleteLastChar();
           });
         } else {
           tile.innerHTML = `
@@ -1064,7 +675,8 @@
           tile.addEventListener('click', () => {
             warmUpSpeechEngine();
             flashTile(tile);
-            selectPendingChar(slot);
+            appendChar(slot);
+            speakText(slot, false);
           });
         }
 
@@ -1077,12 +689,12 @@
       setTimeout(() => el.classList.remove('speaking'), 180);
     }
 
-    // 未確定文字があればそれを解除、なければテキストボックス末尾の1文字を削除
-    function handleBackspace() {
-      if (pendingChar) {
-        clearPendingCandidate();
-        return;
-      }
+    function appendChar(ch) {
+      textInput.value += ch;
+      textInput.scrollLeft = textInput.scrollWidth;
+    }
+
+    function deleteLastChar() {
       const chars = Array.from(textInput.value);
       if (chars.length > 0) {
         chars.pop();
@@ -1090,16 +702,8 @@
       }
     }
 
-    // 濁点・半濁点・小文字の変換（未確定文字があればそちらを優先変換して予測候補を更新）
-    function transformTargetChar(map) {
+    function transformLastChar(map) {
       warmUpSpeechEngine();
-      if (pendingChar && map[pendingChar]) {
-        pendingChar = map[pendingChar];
-        renderCandidateBar();
-        speakText(pendingChar, false);
-        return;
-      }
-
       const chars = Array.from(textInput.value);
       if (chars.length === 0) return;
       const last = chars[chars.length - 1];
@@ -1122,8 +726,8 @@
       }
     });
 
-    dakutenBtn.addEventListener('click', () => transformTargetChar(DAKUTEN_MAP));
-    smallBtn.addEventListener('click', () => transformTargetChar(SMALL_MAP));
+    dakutenBtn.addEventListener('click', () => transformLastChar(DAKUTEN_MAP));
+    smallBtn.addEventListener('click', () => transformLastChar(SMALL_MAP));
 
     clearBtn.addEventListener('click', () => {
       warmUpSpeechEngine();
@@ -1132,14 +736,6 @@
       window.speechSynthesis.cancel();
       setPlayingState(false);
       textInput.value = '';
-      clearPendingCandidate();
-    });
-
-    // テキストボックスに直接手入力された場合も予測候補を更新
-    textInput.addEventListener('input', () => {
-      if (pendingChar) {
-        renderCandidateBar();
-      }
     });
 
     // 画面上の最初のタッチで音声エンジンを確実に解除
@@ -1156,7 +752,6 @@
 
     // 初期表示
     renderMainBoard();
-    renderCandidateBar();
   </script>
 </body>
 </html>
